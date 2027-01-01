@@ -25,6 +25,16 @@
       display: flex;
       flex-direction: column;
     }
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.05);
+    }
     .alert-bar {
       display: none;
       background: #13ECD6;
@@ -39,7 +49,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px 8px;
-      padding: 6px 8px;
+      padding: 6px 10px;
       background: var(--card);
       border-bottom: 2px solid var(--primary);
       align-items: center;
@@ -53,6 +63,7 @@
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
+      gap: 4px;
     }
     .market-col {
       grid-column: 1 / span 2;
@@ -70,8 +81,15 @@
       width: 100%;
       max-width: 150px;
     }
-    .logo-img { max-height: 30px; width: auto; object-fit: contain; display: block; }
-    .social-row { display: flex; gap: 6px; margin-top: 4px; }
+    .logo-img { max-height: 32px; width: auto; object-fit: contain; display: block; }
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+      display: none;
+    }
+    .social-row { display: flex; gap: 6px; }
     .social-btn {
       width: 22px; height: 22px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
@@ -84,25 +102,25 @@
     .market-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 2px 10px;
+      gap: 2px 14px;
     }
     .market-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 4px;
-      font-size: 10px;
+      font-size: 10.5px;
       border-bottom: 1px dashed #ececec;
-      padding: 1px 0;
+      padding: 2px 0;
     }
-    .val-wrap { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; white-space: nowrap; }
+    .val-wrap { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; white-space: nowrap; }
     .val-up { color: var(--green); }
     .val-down { color: var(--red); }
     .val-flat { color: #374151; }
 
     .install-bar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 4px 10px; background: #eef4fa; border-bottom: 1px solid var(--border);
+      padding: 5px 10px; background: #eef4fa; border-bottom: 1px solid var(--border);
       font-size: 10.5px; color: #475569;
     }
     .install-btn {
@@ -111,7 +129,7 @@
     }
 
     .menu-bar {
-      display: flex; gap: 6px; padding: 7px 8px;
+      display: flex; gap: 6px; padding: 7px 10px;
       overflow-x: auto; -webkit-overflow-scrolling: touch;
       background: var(--card); border-bottom: 1px solid var(--border);
       scrollbar-width: none;
@@ -127,70 +145,72 @@
 
     .split-wrap { flex: 1; display: flex; flex-direction: row; min-height: 0; }
     .pane-30 {
-      width: 30%; min-width: 110px; background: #f8fafc;
+      width: 30%; min-width: 115px; background: #f8fafc;
       border-right: 1px solid var(--border); padding: 10px;
-      overflow-y: auto; font-size: 12px; line-height: 1.45;
+      overflow-y: auto; font-size: 12px; line-height: 1.5;
     }
     .pane-30 img { width: 100%; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--border); }
-    .left-line, .right-line { margin-bottom: 6px; }
+    .left-line, .right-line { margin-bottom: 8px; }
     .pane-70 {
       width: 70%; background: var(--card); padding: 12px;
       overflow-y: auto; font-size: 13px; line-height: 1.55;
     }
     .link-card {
-      padding: 8px 10px; margin-bottom: 8px;
+      padding: 8px 10px; margin-bottom: 10px;
       border: 1px solid #e5e7eb; border-left: 3px solid var(--primary);
       border-radius: 4px; background: #fcfdff;
     }
-    .link-card a { color: #1d4ed8; font-weight: 600; word-break: break-word; }
+    .link-title { font-weight: 600; margin-bottom: 3px; color: #111827; }
+    .link-card a { color: #1d4ed8; font-weight: 500; word-break: break-all; font-size: 12px; }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <div class="alert-bar" id="alertBar"></div>
 
-  <div class="alert-bar" id="alertBar"></div>
-
-  <header class="topbar">
-    <div class="date-col">
-      <div class="clock" id="liveClock">--:--:--</div>
-      <select class="lang-select" id="langSelect" aria-label="Language">
-        <option value="en" selected>English</option>
-        <option value="hi">हिन्दी</option>
-        <option value="mr">मराठी</option>
-        <option value="gu">ગુજરાતી</option>
-      </select>
-    </div>
-
-    <div class="logo-col">
-      <img id="brandLogo" class="logo-img" src="./welthopng.jpg" alt="Wealthologic" />
-      <div class="social-row">
-        <a class="social-btn fb" id="fbLink" href="https://www.facebook.com/people/Wealtho-Logic/61593154015239/" target="_blank" rel="noopener">f</a>
-        <a class="social-btn wa" id="waLink" href="https://wa.me/919424419610?text=Hi" target="_blank" rel="noopener">W</a>
-        <a class="social-btn li" id="liLink" href="https://www.linkedin.com/" target="_blank" rel="noopener">in</a>
+    <header class="topbar">
+      <div class="date-col">
+        <div class="clock" id="liveClock">--:--:--</div>
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="en" selected>English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="mr">मराठी</option>
+          <option value="gu">ગુજરાતી</option>
+        </select>
       </div>
-    </div>
 
-    <div class="market-col">
-      <div class="market-grid" id="marketGrid">
-        <div class="market-item"><span>Loading...</span></div>
+      <div class="logo-col">
+        <img id="brandLogo" class="logo-img" src="./welthopng.jpg" alt="Wealthologic" />
+        <div id="logoFallback" class="logo-fallback">Wealthologic</div>
+        <div class="social-row">
+          <a class="social-btn fb" id="fbLink" href="https://www.facebook.com/people/Wealtho-Logic/61593154015239/" target="_blank" rel="noopener noreferrer">f</a>
+          <a class="social-btn wa" id="waLink" href="https://wa.me/919424419610?text=Hi" target="_blank" rel="noopener noreferrer">W</a>
+          <a class="social-btn li" id="liLink" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">in</a>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <div class="install-bar">
-    <span id="syncStatus">Wealtho-web syncing...</span>
-    <button class="install-btn" id="installBtn" type="button">+ Add to Home Screen</button>
+      <div class="market-col">
+        <div class="market-grid" id="marketGrid">
+          <div class="market-item"><span>Loading...</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="install-bar">
+      <span id="syncStatus">Wealtho-web syncing...</span>
+      <button class="install-btn" id="installBtn" type="button">+ Add to Home Screen</button>
+    </div>
+
+    <nav class="menu-bar" id="menuBar"></nav>
+
+    <main class="split-wrap">
+      <aside class="pane-30" id="leftPane">Loading...</aside>
+      <section class="pane-70" id="rightPane">Please wait...</section>
+    </main>
   </div>
-
-  <nav class="menu-bar" id="menuBar"></nav>
-
-  <main class="split-wrap">
-    <aside class="pane-30" id="leftPane">Loading...</aside>
-    <section class="pane-70" id="rightPane">Please wait...</section>
-  </main>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzl80e2j41rgmBohaSkOS0VQmef6r9MGU9Hr4-kpg6tpJajcjpAhlaHf6icB6Lr4QWe-A/exec";
-    const DEFAULT_LOGO = "./welthopng.jpg";
 
     const DEFAULT_SOCIALS = {
       fb: "https://www.facebook.com/people/Wealtho-Logic/61593154015239/",
@@ -205,8 +225,35 @@
     let isAlertActive = false;
     const translationCache = new Map();
 
+    // Safe logo loader — NEVER loops endlessly
+    function setSafeLogo(rawUrl) {
+      const logoEl = document.getElementById("brandLogo");
+      const fallbackEl = document.getElementById("logoFallback");
+      let triedFallback = false;
+
+      const clean = String(rawUrl || "").trim();
+      const m = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const primarySrc = m ? `https://lh3.googleusercontent.com/d/${m[1]}` : (clean || "./welthopng.jpg");
+
+      logoEl.style.display = "block";
+      fallbackEl.style.display = "none";
+
+      logoEl.onerror = () => {
+        if (!triedFallback && logoEl.getAttribute("src") !== "./welthopng.jpg") {
+          triedFallback = true;
+          logoEl.src = "./welthopng.jpg";
+        } else {
+          logoEl.onerror = null; // STOP loop permanently
+          logoEl.style.display = "none";
+          fallbackEl.style.display = "block";
+        }
+      };
+
+      logoEl.src = primarySrc;
+    }
+
     function normalizeDriveUrl(url) {
-      if (!url) return DEFAULT_LOGO;
+      if (!url) return "";
       const clean = String(url).trim();
       const m = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : clean;
@@ -283,9 +330,7 @@
           const json = await res.json();
           const translated = (json && json[0]) ? json[0].map(part => part[0]).join("") : trimmed;
           tn.nodeValue = original.replace(trimmed, translated);
-        } catch (_) {
-          // Keep original text if offline or blocked
-        }
+        } catch (_) {}
       }
 
       const result = container.innerHTML;
@@ -335,9 +380,6 @@
 
     async function loadWealthoData() {
       const statusEl = document.getElementById("syncStatus");
-      const logoEl = document.getElementById("brandLogo");
-      logoEl.onerror = () => { logoEl.src = DEFAULT_LOGO; };
-
       try {
         const res = await fetch(API_URL, { cache: "no-store" });
         const data = await res.json();
@@ -347,7 +389,7 @@
         rawAlertMessage = String(cfg.Alert_Message || "");
         await renderAlertBanner();
 
-        logoEl.src = cfg.Logo_URL ? normalizeDriveUrl(cfg.Logo_URL) : DEFAULT_LOGO;
+        setSafeLogo(cfg.Logo_URL);
         document.getElementById("fbLink").href = safeExternalUrl(cfg.Facebook_URL, DEFAULT_SOCIALS.fb);
         document.getElementById("waLink").href = safeExternalUrl(cfg.WhatsApp_URL, DEFAULT_SOCIALS.wa);
         document.getElementById("liLink").href = safeExternalUrl(cfg.LinkedIn_URL, DEFAULT_SOCIALS.li);
@@ -363,6 +405,7 @@
 
         statusEl.textContent = "Live synced from Wealtho-web Editor";
       } catch (err) {
+        setSafeLogo("");
         statusEl.textContent = "Sync error (Check URL / Access)";
       }
     }
