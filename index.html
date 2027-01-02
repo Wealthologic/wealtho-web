@@ -119,13 +119,20 @@
     .val-flat { color: #374151; }
 
     .install-bar {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 5px 10px; background: #eef4fa; border-bottom: 1px solid var(--border);
       font-size: 10.5px; color: #475569;
     }
+    .status-group {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .visitor-badge {
+      font-weight: 700; color: var(--primary); font-size: 11px; white-space: nowrap;
+    }
     .install-btn {
       background: var(--primary); color: #fff; border: none;
-      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
     }
 
     .menu-bar {
@@ -180,7 +187,7 @@
       </div>
 
       <div class="logo-col">
-        <img id="brandLogo" class="logo-img" src="./welthopng.jpg" alt="Wealthologic" />
+        <img id="brandLogo" class="logo-img" src="./welthopng.png" alt="Wealthologic" />
         <div id="logoFallback" class="logo-fallback">Wealthologic</div>
         <div class="social-row">
           <a class="social-btn fb" id="fbLink" href="https://www.facebook.com/people/Wealtho-Logic/61593154015239/" target="_blank" rel="noopener noreferrer">f</a>
@@ -197,7 +204,10 @@
     </header>
 
     <div class="install-bar">
-      <span id="syncStatus">Wealtho-web syncing...</span>
+      <div class="status-group">
+        <span class="visitor-badge" id="visitCounter">visitors-06540</span>
+        <span id="syncStatus">Wealtho-web syncing...</span>
+      </div>
       <button class="install-btn" id="installBtn" type="button">+ Add to Home Screen</button>
     </div>
 
@@ -211,6 +221,8 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzl80e2j41rgmBohaSkOS0VQmef6r9MGU9Hr4-kpg6tpJajcjpAhlaHf6icB6Lr4QWe-A/exec";
+    const FALLBACK_LOGO = "./welthopng.png";
+    const COUNTED_KEY = "wealtho_visit_counted_v1";
 
     const DEFAULT_SOCIALS = {
       fb: "https://www.facebook.com/people/Wealtho-Logic/61593154015239/",
@@ -225,7 +237,6 @@
     let isAlertActive = false;
     const translationCache = new Map();
 
-    // Safe logo loader — NEVER loops endlessly
     function setSafeLogo(rawUrl) {
       const logoEl = document.getElementById("brandLogo");
       const fallbackEl = document.getElementById("logoFallback");
@@ -233,17 +244,17 @@
 
       const clean = String(rawUrl || "").trim();
       const m = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      const primarySrc = m ? `https://lh3.googleusercontent.com/d/${m[1]}` : (clean || "./welthopng.jpg");
+      const primarySrc = m ? `https://lh3.googleusercontent.com/d/${m[1]}` : (clean || FALLBACK_LOGO);
 
       logoEl.style.display = "block";
       fallbackEl.style.display = "none";
 
       logoEl.onerror = () => {
-        if (!triedFallback && logoEl.getAttribute("src") !== "./welthopng.jpg") {
+        if (!triedFallback && logoEl.getAttribute("src") !== FALLBACK_LOGO) {
           triedFallback = true;
-          logoEl.src = "./welthopng.jpg";
+          logoEl.src = FALLBACK_LOGO;
         } else {
-          logoEl.onerror = null; // STOP loop permanently
+          logoEl.onerror = null;
           logoEl.style.display = "none";
           fallbackEl.style.display = "block";
         }
@@ -278,6 +289,12 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    function formatVisitorBadge(rawValue) {
+      const parsed = parseInt(String(rawValue ?? "6540"), 10);
+      const count = Number.isNaN(parsed) ? 6540 : Math.max(6540, parsed);
+      return "visitors-" + String(count).padStart(5, "0");
+    }
 
     function formatPriceItem(p) {
       const rawChange = String(p.change ?? "").trim();
@@ -380,10 +397,17 @@
 
     async function loadWealthoData() {
       const statusEl = document.getElementById("syncStatus");
+      const visitEl = document.getElementById("visitCounter");
+      const shouldCount = !sessionStorage.getItem(COUNTED_KEY);
+      const requestUrl = shouldCount ? `${API_URL}?hit=1` : API_URL;
+
       try {
-        const res = await fetch(API_URL, { cache: "no-store" });
+        const res = await fetch(requestUrl, { cache: "no-store" });
         const data = await res.json();
+        if (shouldCount) sessionStorage.setItem(COUNTED_KEY, "1");
+
         const cfg = data.config || {};
+        if (visitEl) visitEl.textContent = formatVisitorBadge(cfg.Visit_Count);
 
         isAlertActive = String(cfg.Alert_Active).toUpperCase() === "YES" && Boolean(cfg.Alert_Message);
         rawAlertMessage = String(cfg.Alert_Message || "");
